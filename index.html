@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WarehouseOS — Work Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════════ -->
+  <header class="site-header">
+    <div class="header-brand">
+      <span class="header-logo">▣</span>
+      <div>
+        <h1 class="header-title">AMAZON L3 FOCUS</h1>
+        <p class="header-sub">Personal Work Command Center</p>
+      </div>
+    </div>
+    <div class="header-clock-block">
+      <div id="live-clock" class="live-clock">00:00:00</div>
+      <div id="live-date" class="live-date">Loading…</div>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════
+       ALARM BANNER (hidden until alarm fires)
+  ══════════════════════════════════════════ -->
+  <div id="alarm-banner" class="alarm-banner hidden" role="alert">
+    <span class="alarm-banner-icon">🔔</span>
+    <span id="alarm-banner-text">Alarm triggered!</span>
+    <button class="btn btn-danger btn-sm" onclick="stopAlarm()">Stop Alarm</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       BREAK BANNER (hidden until break fires)
+  ══════════════════════════════════════════ -->
+  <div id="break-banner" class="break-banner hidden" role="alert">
+    <span class="alarm-banner-icon">☕</span>
+    <span>Break time! Step away from the station.</span>
+    <button class="btn btn-sm btn-outline" onclick="dismissBreak()">Dismiss</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       MAIN GRID
+  ══════════════════════════════════════════ -->
+  <main class="dashboard-grid">
+
+    <!-- ── DAILY SUMMARY ────────────────────── -->
+    <section class="card summary-card">
+      <h2 class="card-title"><span class="card-title-icon">◈</span> Daily Summary</h2>
+      <div class="summary-stats">
+        <div class="stat-box">
+          <span class="stat-value" id="stat-total">0</span>
+          <span class="stat-label">Total Tasks</span>
+        </div>
+        <div class="stat-box stat-box--done">
+          <span class="stat-value" id="stat-done">0</span>
+          <span class="stat-label">Completed</span>
+        </div>
+        <div class="stat-box stat-box--pending">
+          <span class="stat-value" id="stat-pending">0</span>
+          <span class="stat-label">Pending</span>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <span class="progress-label" id="progress-label">0% complete</span>
+      </div>
+    </section>
+
+    <!-- ── TASK MANAGEMENT ──────────────────── -->
+    <section class="card task-card">
+      <h2 class="card-title"><span class="card-title-icon">◉</span> Task Queue</h2>
+      <div class="task-input-row">
+        <input
+          type="text"
+          id="task-input"
+          class="input-field"
+          placeholder="Enter task description…"
+          maxlength="120"
+        />
+        <select id="priority-select" class="select-field">
+          <option value="high">🔴 High</option>
+          <option value="medium" selected>🟡 Medium</option>
+          <option value="low">🟢 Low</option>
+        </select>
+        <button class="btn btn-primary" onclick="addTask()">+ Add</button>
+      </div>
+      <ul id="task-list" class="task-list">
+        <!-- Tasks rendered by JS -->
+      </ul>
+      <p id="task-empty" class="empty-msg">No tasks yet — add one above.</p>
+    </section>
+
+    <!-- ── QUICK CHECKLIST ──────────────────── -->
+    <section class="card checklist-card">
+      <h2 class="card-title"><span class="card-title-icon">▦</span> Shift Checklist</h2>
+      <ul class="checklist" id="checklist">
+        <!-- Rendered by JS -->
+      </ul>
+      <button class="btn btn-outline btn-block mt-sm" onclick="resetChecklist()">↺ Reset Checklist</button>
+    </section>
+
+    <!-- ── ALARM CLOCK ──────────────────────── -->
+    <section class="card alarm-card">
+      <h2 class="card-title"><span class="card-title-icon">⏰</span> Alarm Clock</h2>
+      <div class="alarm-status-display">
+        <span id="alarm-display-label">No alarm set</span>
+      </div>
+      <div class="alarm-row">
+        <input type="time" id="alarm-time" class="input-field input-time" />
+        <button class="btn btn-primary" onclick="setAlarm()">Set Alarm</button>
+        <button class="btn btn-outline" onclick="clearAlarm()">Clear</button>
+      </div>
+    </section>
+
+    <!-- ── BREAK REMINDER ───────────────────── -->
+    <section class="card break-card">
+      <h2 class="card-title"><span class="card-title-icon">☕</span> Break Reminder</h2>
+      <div class="alarm-status-display">
+        <span id="break-display-label">No break reminder set</span>
+      </div>
+      <div class="alarm-row">
+        <input type="time" id="break-time" class="input-field input-time" />
+        <button class="btn btn-amber" onclick="setBreak()">Set Break</button>
+        <button class="btn btn-outline" onclick="clearBreak()">Clear</button>
+      </div>
+    </section>
+
+    <!-- ── NOTES PANEL ──────────────────────── -->
+    <section class="card notes-card">
+      <div class="notes-header">
+        <h2 class="card-title"><span class="card-title-icon">✎</span> Shift Notes</h2>
+        <span class="autosave-badge" id="autosave-badge">Auto-saved</span>
+      </div>
+      <textarea
+        id="notes-area"
+        class="notes-textarea"
+        placeholder="Write shift notes, observations, reminders…&#10;&#10;Auto-saves as you type."
+        maxlength="3000"
+      ></textarea>
+      <div class="notes-footer">
+        <span id="char-count" class="char-count">0 / 3000</span>
+        <button class="btn btn-outline btn-sm" onclick="clearNotes()">Clear Notes</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <span>WarehouseOS v1.0 — Local session. No data leaves your device.</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
